@@ -1,0 +1,46 @@
+{
+  "author": "MyAlbum",
+  "build": {
+    "appId": "com.myalbum.app",
+    "asar": true,
+    "directories": {
+      "output": "../output/win-out"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "package.json",
+      "www/**",
+      "icon.ico"
+    ],
+    "portable": {
+      "artifactName": "MyAlbum_v2.0.1_Windows.exe",
+      "requestExecutionLevel": "user"
+    },
+    "productName": "My Album",
+    "win": {
+      "artifactName": "MyAlbum_v2.0.1_Windows.exe",
+      "icon": "icon.ico",
+      "signAndEditExecutable": false,
+      "target": [
+        {
+          "arch": [
+            "x64"
+          ],
+          "target": "portable"
+        }
+      ]
+    },
+    "compression": "normal"
+  },
+  "description": "My Album — general electronic album & digital frame (Windows Portable v2.0.1)",
+  "devDependencies": {
+    "electron": "^35.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "license": "Proprietary",
+  "main": "main.js",
+  "name": "MyAlbum",
+  "productName": "My Album",
+  "version": "2.0.1"
+}

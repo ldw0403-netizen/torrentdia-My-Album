@@ -1,0 +1,11 @@
+{
+	"android": {
+		"allowMixedContent": false
+	},
+	"appId": "com.myalbum.app",
+	"appName": "My Album",
+	"server": {
+		"androidScheme": "http"
+	},
+	"webDir": "www"
+}
