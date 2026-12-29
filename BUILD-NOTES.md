@@ -254,3 +254,27 @@
 - 한계: 실기기(탭 S3, Android 9) 실행 검증은 못 함. Robolectric은 SDK 35 기준이라
   구형 기기 JPEG 저장 경로(API<30)는 코드 경로만 확인. 폴더로 추가한 사진이 홈
   슬라이드쇼에 뜨고 토스트 장수가 맞는지는 이동우 실기기 확인 필요.
+
+## v2.0.2 업데이트 확인 버튼 (2026-12-30)
+- 이동우 지시: 설정 정보에 자동업데이트 확인 버튼. 포터블이라 자동 교체는 안 되고
+  새 버전 있으면 릴리즈 페이지로 안내하는 방식.
+- 구현: 설정 앱 정보 카드에 "업데이트 확인" 버튼(i18n ko/en/zh/ja).
+  GitHub API releases/latest 조회해 tag_name과 APP_VERSION 숫자 비교.
+  최신이면 "최신 버전입니다" 토스트, 새 버전이면 토스트 후 html_url을
+  기존 openExternal(네이티브 웹뷰/Electron 외부 브라우저)로 연다.
+  네트워크 실패·10초 타임아웃 시 실패 토스트. 확인 중 버튼 비활성+문구 변경으로 중복 클릭 방지.
+- 버전 2.0.2 통일: www APP_VERSION, android versionName 2.0.2/versionCode 20002,
+  build·win package.json, manual/build-apk.sh 출력명·버전 인자.
+- 검증: www 모듈+인라인 스크립트 추출 node --check 통과, 버전 비교 단위 테스트 6건 통과,
+  build/www·win/www·android assets www md5 일치(b36fdf7972646378af69760ac92f5db6),
+  APK apksigner v1/v2/v3 통과·aapt badging 20002/2.0.2·assets www md5 일치,
+  Windows asar www/index.html md5 일치·btnUpdateCheck 포함 확인.
+- 산출물: MyAlbum_v2.0.2_Android.apk 6,333,119 bytes MD5 01b448290817983672f7c9b0f3b9225d,
+  MyAlbum_v2.0.2_Windows.exe 79,491,995 bytes MD5 b7ee25ea6fdb854b38d0e1fe15346992.
+- Drive 뮤즈 폴더: v2.0.2 둘 업로드(MD5 일치) 후 기존 v2.0.1 APK·Windows 휴지통 이동
+  (2026-12-30 01:21 KST).
+  - APK: https://drive.google.com/file/d/1BKYcRdrNU0bsq1qeZFYNv6jy82aMYk6d/view?usp=drivesdk
+  - Windows: https://drive.google.com/file/d/17Q_QYb7qI6cwUG0UbFKj0RbEN_gonfN8/view?usp=drivesdk
+- GitHub 소스 갱신(README 2.0.2 표기 포함), 릴리즈 v2.0.2 생성은 별도.
+- 한계: 실기기·실PC에서 업데이트 확인 버튼 실제 동작(최신/새 버전/실패)은 미검증.
+  현재 최신 릴리즈가 v2.0.1인 동안 v2.0.2에서 누르면 "최신 버전입니다"가 맞다.
