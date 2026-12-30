@@ -17,7 +17,10 @@ function createWindow() {
     minHeight: 360,
     backgroundColor: '#000000',
     autoHideMenuBar: true,
-    icon: path.join(__dirname, 'icon.ico'),
+    // packaged: icon.ico sits in resources/ (extraResources); dev: next to main.js
+    icon: app.isPackaged
+      ? path.join(process.resourcesPath, 'icon.ico')
+      : path.join(__dirname, 'icon.ico'),
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,

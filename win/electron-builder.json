@@ -1,1 +1,52 @@
-{"appId":"com.myalbum.app","compression":"normal","directories":{"output":"../output/win-out"},"files":["main.js","preload.js","package.json","www/**","icon.ico"],"nsis":{"allowToChangeInstallationDirectory":true,"artifactName":"MyAlbum_v${version}_Windows_Setup.exe","createDesktopShortcut":true,"createStartMenuShortcut":true,"oneClick":false,"perMachine":false,"shortcutName":"My Album"},"portable":{"artifactName":"MyAlbum_v${version}_Windows.exe"},"productName":"My Album","win":{"icon":"icon.ico","signAndEditExecutable":false,"target":[{"arch":["x64"],"target":"portable"},{"arch":["x64"],"target":"nsis"}]}}
+{
+  "appId": "com.myalbum.app",
+  "compression": "normal",
+  "directories": {
+    "output": "../output/win-out"
+  },
+  "files": [
+    "main.js",
+    "preload.js",
+    "package.json",
+    "www/**",
+    "icon.ico"
+  ],
+  "nsis": {
+    "allowToChangeInstallationDirectory": true,
+    "artifactName": "MyAlbum_v${version}_Windows_Setup.exe",
+    "createDesktopShortcut": true,
+    "createStartMenuShortcut": true,
+    "oneClick": false,
+    "perMachine": false,
+    "shortcutName": "My Album"
+  },
+  "portable": {
+    "artifactName": "MyAlbum_v${version}_Windows.exe"
+  },
+  "productName": "My Album",
+  "win": {
+    "icon": "icon.ico",
+    "signAndEditExecutable": false,
+    "target": [
+      {
+        "arch": [
+          "x64"
+        ],
+        "target": "portable"
+      },
+      {
+        "arch": [
+          "x64"
+        ],
+        "target": "nsis"
+      }
+    ]
+  },
+  "afterPack": "after-pack.js",
+  "extraResources": [
+    {
+      "from": "icon.ico",
+      "to": "icon.ico"
+    }
+  ]
+}

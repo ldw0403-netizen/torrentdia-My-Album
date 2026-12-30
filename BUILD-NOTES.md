@@ -320,3 +320,27 @@
   - 설치형: https://drive.google.com/file/d/1mjxZCL-3c4QSlBjBRygujGwMg7Ui4egF/view?usp=drivesdk
 - 한계: 실PC 설치·설치형 자동업데이트 실제 동작은 미검증(이동우 실PC 확인 필요).
   설치형도 코드 서명 없어 SmartScreen 경고 가능.
+
+## v2.0.5 Windows 아이콘 수정 (2026-12-31)
+- 실PC 스크린샷: 바탕화면 바로가기 "My Album"이 Electron 기본 원자 아이콘.
+- 원인: win/icon.ico 자체는 브랜드 아이콘(16~256 멀티사이즈)이었고 포터블/설치 파일
+  겉면 아이콘도 브랜드였으나, signAndEditExecutable=false(wine/rcedit 없음)라
+  설치되는 win-unpacked "My Album.exe" 리소스 아이콘이 Electron 기본값으로 남아
+  바로가기·작업표시줄에 원자 아이콘이 떴다. APK 런처 아이콘은 브랜드 아이콘 확인.
+- 수정: www/brand.png로 icon.ico 재생성(민트+흰 라운드 배경, 16/24/32/48/64/128/256),
+  win/after-pack.js 훅이 resedit(순수 JS)로 패키징 exe 아이콘 리소스 교체,
+  icon.ico를 extraResources로 넣어 BrowserWindow 아이콘 경로를 resourcesPath로 지정.
+- 버전 2.0.5 통일 (versionCode 20005).
+- 검증: www 스크립트 node --check, www/win/www/APK assets/asar www md5 일치
+  (047aa9dbc23b85af03a803b696a2cd4a), APK apksigner v1/v2/v3·aapt 20005/2.0.5,
+  win-unpacked exe·포터블·설치형 셋 다 아이콘 리소스 256px 추출 MD5가
+  새 icon.ico 256px와 일치(2255cd755ecd67b45cbc789ffa11ce5f).
+- 산출물: APK 6,333,119 bytes MD5 966e7d602c3849cf17ab4d9fdfc8a616,
+  포터블 79,551,213 bytes MD5 e12ebd4bf20305e9ce6024d6274e9b30,
+  설치형 89,057,162 bytes MD5 0937f84a049ef2b15ca130ca189d7607.
+- Drive 뮤즈 폴더 3종 업로드(MD5 일치) 후 v2.0.4 3종 휴지통.
+  - APK: https://drive.google.com/file/d/1cgiIbYg_kRFOb99ayOxCel6_wa6xL1Ii/view?usp=drivesdk
+  - 포터블: https://drive.google.com/file/d/1AXr_kT9B0PADfH301Wo7e3U6ZwlTaqqO/view?usp=drivesdk
+  - 설치형: https://drive.google.com/file/d/1SRsFtoicq8QEyt_AS49sZH9sQwcTRQ0z/view?usp=drivesdk
+- 한계: 실PC 바로가기·작업표시줄 아이콘 실제 표시는 미검증(이동우 확인 필요).
+  기존 바로가기는 아이콘 캐시 때문에 재설치 후에도 잠시 옛 아이콘일 수 있다.
