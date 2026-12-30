@@ -2,7 +2,7 @@
 
 내 사진과 음악으로 채우는 디지털 액자 / 전자앨범 앱입니다. 내장 사진·내장 BGM 없이, 기기에 있는 사진·음악과 Google Photos, YouTube로 화면을 구성합니다.
 
-- **버전**: v2.0.3
+- **버전**: v2.0.4
 - **플랫폼**: Android 태블릿(APK), Windows 포터블(EXE)
 - **제작**: 기쁜날의왈츠
 
@@ -10,8 +10,9 @@
 
 APK와 Windows EXE는 이 저장소의 **Releases**에서 받을 수 있습니다.
 
-- Android: `MyAlbum_v2.0.3_Android.apk` 설치
-- Windows: `MyAlbum_v2.0.3_Windows.exe` 실행 (설치 불필요한 포터블)
+- Android: `MyAlbum_v2.0.4_Android.apk` 설치
+- Windows: `MyAlbum_v2.0.4_Windows.exe` 실행 (설치 불필요한 포터블)
+- Windows 설치형: `MyAlbum_v2.0.4_Windows_Setup.exe` 설치 (바로가기 생성, 설치 경로 선택 가능)
 
 ## 주요 기능
 
@@ -25,7 +26,7 @@ APK와 Windows EXE는 이 저장소의 **Releases**에서 받을 수 있습니�
 - **탭 구성**: 홈 / 구글포토 / 유튜브 / 설정
 - **커스텀 로고**: 로고 이미지와 위치를 취향대로 바꿀 수 있습니다.
 - 사진·음악 초기화 분리, 개수 표시 확인 창
-- **업데이트 확인**: 설정 앱 정보에서 GitHub 최신 릴리즈와 비교해 새 버전이 있으면 릴리즈 페이지로 안내합니다
+- **업데이트 확인**: 실행 시 자동 확인 + 설정 앱 정보 버튼. 새 버전이 있으면 알리고, Windows 설치형은 설치 파일을 자동 다운로드해 실행합니다(포터블·Android는 릴리즈 페이지로 안내)
 
 ## 구조
 
@@ -42,7 +43,7 @@ APK와 Windows EXE는 이 저장소의 **Releases**에서 받을 수 있습니�
 ## 빌드 방법 요약
 
 - **Android**: Capacitor 기반. Gradle을 쓸 수 없는 환경에서는 `manual/build-apk.sh`의 수동 파이프라인(aapt2 → javac → kotlinc → d8 → zipalign → apksigner)으로 조립합니다. 의존성은 `manual/resolve_deps2.py`로 해결합니다.
-- **Windows**: Electron + electron-builder NSIS 포터블로 빌드합니다.
+- **Windows**: Electron + electron-builder 포터블로 빌드하고, 설치형은 `win/installer.nsi`를 makensis로 조립합니다(electron-builder NSIS 타깃은 Linux에서 wine 필요).
 - 서명 키스토어와 비밀번호는 저장소에 포함하지 않습니다. 직접 빌드할 때는 본인 키스토어를 준비하세요.
 
 ## 참고

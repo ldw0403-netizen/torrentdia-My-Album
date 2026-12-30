@@ -792,7 +792,7 @@ try{requestAnimationFrame(function(){ __diagSend('BOOT:', 'first frame'); });}ca
      파일이 선택 불가(비활성) 처리되지 않고 선택·다중 선택되게 한다.
      (웹 폴백 <input accept>도 확장자/MIME 목록 대폭 확장)
    ================================================================ */
-const APP_VERSION = '2.0.3';
+const APP_VERSION = '2.0.4';
 const GP_URL = 'https://photos.google.com/?hl=ko';
 const $ = id => document.getElementById(id);
 const ls = {
@@ -879,7 +879,7 @@ const I18N = {
     infoCard: 'ℹ️ 앱 정보',
     infoRest: ' · 범용 전자앨범 &amp; 디지털 프레임 (General Edition)<br>사진: 기기 사진 + URL 사진 + 구글 포토에서 저장한 사진<br>음악: 내 플레이리스트 (기기/URL)<br>영상: 유튜브 임베드 플레이어 (무드 영상/BGM)',
     updateCheck: '업데이트 확인', updateChecking: '확인 중…', updateLatest: '최신 버전입니다',
-    updateNewFmt: '새 버전 {s}가 있습니다', updateFail: '업데이트 확인에 실패했습니다 — 네트워크를 확인해 주세요',
+    updateNewFmt: '새 버전 {s}가 있습니다', updateAutoFmt: '새 버전 {s}가 있습니다. 설정에서 업데이트 확인을 눌러주세요', updateDownloadingFmt: '새 버전 다운로드 중… {n}%', updateDownloadFail: '자동 다운로드에 실패했습니다 — 릴리즈 페이지를 엽니다', updateFail: '업데이트 확인에 실패했습니다 — 네트워크를 확인해 주세요',
     /* v1.0.4: 제작자 문의 */
     contactCard: '💌 제작자 문의', contactMailLab: '이메일', contactTgLab: '텔레그램',
     contactCopy: '복사', contactMailOpen: '✉ 메일 보내기', contactTgOpen: '✈ 텔레그램 열기',
@@ -995,7 +995,7 @@ const I18N = {
     infoCard: 'ℹ️ About',
     infoRest: ' · Universal E-Album &amp; Digital Frame (General Edition)<br>Photos: device + URL photos + saved from Google Photos<br>Music: your playlist (device/URL)<br>Video: YouTube embed player (mood video/BGM)',
     updateCheck: 'Check for updates', updateChecking: 'Checking…', updateLatest: "You're on the latest version",
-    updateNewFmt: 'A new version {s} is available', updateFail: 'Update check failed — check your network',
+    updateNewFmt: 'A new version {s} is available', updateAutoFmt: 'A new version {s} is available. Tap Check for updates in Settings', updateDownloadingFmt: 'Downloading update… {n}%', updateDownloadFail: 'Automatic download failed — opening the release page', updateFail: 'Update check failed — check your network',
     /* v1.0.4: Contact the creator */
     contactCard: '💌 Contact', contactMailLab: 'Email', contactTgLab: 'Telegram',
     contactCopy: 'Copy', contactMailOpen: '✉ Email', contactTgOpen: '✈ Telegram',
@@ -1106,7 +1106,7 @@ const I18N = {
     infoCard: 'ℹ️ 应用信息',
     infoRest: ' · 通用电子相册 &amp; 数码相框（General Edition）<br>照片：设备照片 + URL照片 + 从谷歌相册保存的照片<br>音乐：我的播放列表（设备/URL）<br>视频：YouTube 嵌入播放器（氛围视频/BGM）',
     updateCheck: '检查更新', updateChecking: '正在检查…', updateLatest: '已是最新版本',
-    updateNewFmt: '有新版本 {s}', updateFail: '检查更新失败 — 请检查网络',
+    updateNewFmt: '有新版本 {s}', updateAutoFmt: '有新版本 {s}，请在设置中点击检查更新', updateDownloadingFmt: '正在下载新版本… {n}%', updateDownloadFail: '自动下载失败 — 正在打开发布页面', updateFail: '检查更新失败 — 请检查网络',
     /* v1.0.4: 联系开发者 */
     contactCard: '💌 联系开发者', contactMailLab: '邮箱', contactTgLab: 'Telegram',
     contactCopy: '复制', contactMailOpen: '✉ 发邮件', contactTgOpen: '✈ 打开Telegram',
@@ -1217,7 +1217,7 @@ const I18N = {
     infoCard: 'ℹ️ アプリ情報',
     infoRest: ' · 汎用電子アルバム &amp; デジタルフレーム（General Edition）<br>写真：デバイス写真 + URL写真 + Googleフォトから保存した写真<br>音楽：マイプレイリスト（デバイス/URL）<br>動画：YouTube 埋め込みプレーヤー（ムード動画/BGM）',
     updateCheck: 'アップデート確認', updateChecking: '確認中…', updateLatest: '最新バージョンです',
-    updateNewFmt: '新しいバージョン {s} があります', updateFail: 'アップデート確認に失敗しました — ネットワークを確認してください',
+    updateNewFmt: '新しいバージョン {s} があります', updateAutoFmt: '新しいバージョン {s} があります。設定でアップデート確認を押してください', updateDownloadingFmt: '新しいバージョンをダウンロード中… {n}%', updateDownloadFail: '自動ダウンロードに失敗しました — リリースページを開きます', updateFail: 'アップデート確認に失敗しました — ネットワークを確認してください',
     /* v1.0.4: 開発者への連絡 */
     contactCard: '💌 開発者への連絡', contactMailLab: 'メール', contactTgLab: 'Telegram',
     contactCopy: 'コピー', contactMailOpen: '✉ メールする', contactTgOpen: '✈ Telegramを開く',
@@ -3444,7 +3444,8 @@ $('ctRowMail').addEventListener('click', () => contactOpen(`mailto:${CONTACT.mai
 $('ctRowTg').addEventListener('click', () => contactOpen(`tg://resolve?domain=${CONTACT.tg}`, `https://t.me/${CONTACT.tg}`));
 
 /* ---------- v2.0.2: 업데이트 확인 — GitHub 최신 릴리즈와 비교, 새 버전이면 릴리즈 페이지로 안내 ----------
-   포터블/APK 직접 설치 방식이라 자동 교체는 하지 않는다. */
+   포터블/APK 직접 설치 방식이라 자동 교체는 하지 않는다.
+   v2.0.4: 실행 몇 초 뒤 백그라운드 자동 확인 — 새 버전일 때만 토스트, 최신·실패는 조용히. */
 let __updateBusy = false;
 function __verParts(v) { return String(v || '').replace(/^v/i, '').split('.').map(n => parseInt(n, 10) || 0); }
 function __verNewer(latest, cur) {
@@ -3454,6 +3455,58 @@ function __verNewer(latest, cur) {
   }
   return false;
 }
+async function __fetchLatestRelease() {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 10000);
+  try {
+    const res = await fetch('https://api.github.com/repos/ldw0403-netizen/torrentdia-My-Album/releases/latest', {
+      headers: { 'Accept': 'application/vnd.github+json' }, signal: ctrl.signal
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    const tag = String((data && data.tag_name) || '').trim();
+    if (!tag) throw new Error('no tag');
+    return { data, tag, tagLabel: tag.startsWith('v') ? tag : 'v' + tag };
+  } finally { clearTimeout(timer); }
+}
+/* v2.0.4 설치형(NSIS)만 자동 다운로드+실행. 포터블/APK는 알림+릴리즈 페이지 유지.
+   구분은 메인 프로세스 판정(app.isPackaged && PORTABLE_EXECUTABLE_DIR 없음)을 따른다. */
+let __isInstalledWin = false;
+try {
+  if (window.MA_ELECTRON && window.MA_ELECTRON.isInstalled) {
+    window.MA_ELECTRON.isInstalled().then(v => { __isInstalledWin = !!v; }).catch(() => {});
+  }
+  if (window.MA_ELECTRON && window.MA_ELECTRON.onUpdateProgress) {
+    window.MA_ELECTRON.onUpdateProgress(pr => {
+      if (pr && pr.percent !== null && pr.percent !== undefined) {
+        toast(trf('updateDownloadingFmt', { n: pr.percent }), 1600);
+      }
+    });
+  }
+} catch {}
+async function __handleNewVersion(data, tagLabel, fromAuto) {
+  const releaseUrl = (data && data.html_url) || 'https://github.com/ldw0403-netizen/torrentdia-My-Album/releases/latest';
+  const assets = (data && Array.isArray(data.assets)) ? data.assets : [];
+  const setup = assets.find(a => a && /_Windows_Setup\.exe$/i.test(String(a.name || '')) && a.browser_download_url);
+  if (__isInstalledWin && setup && window.MA_ELECTRON && window.MA_ELECTRON.downloadAndRunSetup) {
+    toast(trf('updateDownloadingFmt', { n: 0 }), 3000);
+    try {
+      const r = await window.MA_ELECTRON.downloadAndRunSetup(setup.browser_download_url, setup.name);
+      if (r && r.ok) return; /* 설치 프로그램 실행 후 앱 종료됨 */
+      throw new Error((r && r.error) || 'download failed');
+    } catch (e) {
+      toast(tr('updateDownloadFail'), 4200);
+      setTimeout(() => openExternal(releaseUrl), 600);
+      return;
+    }
+  }
+  if (fromAuto) {
+    toast(trf('updateAutoFmt', { s: tagLabel }), 5200);
+  } else {
+    toast(trf('updateNewFmt', { s: tagLabel }), 4200);
+    setTimeout(() => openExternal(releaseUrl), 600);
+  }
+}
 $('btnUpdateCheck').addEventListener('click', async () => {
   if (__updateBusy) return;
   __updateBusy = true;
@@ -3461,22 +3514,9 @@ $('btnUpdateCheck').addEventListener('click', async () => {
   btn.disabled = true;
   btn.textContent = tr('updateChecking');
   try {
-    const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 10000);
-    let data;
-    try {
-      const res = await fetch('https://api.github.com/repos/ldw0403-netizen/torrentdia-My-Album/releases/latest', {
-        headers: { 'Accept': 'application/vnd.github+json' }, signal: ctrl.signal
-      });
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      data = await res.json();
-    } finally { clearTimeout(timer); }
-    const tag = String((data && data.tag_name) || '').trim();
-    if (!tag) throw new Error('no tag');
+    const { data, tag, tagLabel } = await __fetchLatestRelease();
     if (__verNewer(tag, APP_VERSION)) {
-      toast(trf('updateNewFmt', { s: tag.startsWith('v') ? tag : 'v' + tag }), 4200);
-      const url = (data && data.html_url) || 'https://github.com/ldw0403-netizen/torrentdia-My-Album/releases/latest';
-      setTimeout(() => openExternal(url), 600);
+      await __handleNewVersion(data, tagLabel, false);
     } else {
       toast(tr('updateLatest'));
     }
@@ -3488,6 +3528,14 @@ $('btnUpdateCheck').addEventListener('click', async () => {
     btn.textContent = tr('updateCheck');
   }
 });
+/* 실행 시 자동 확인: 초기 로딩을 방해하지 않게 4초 뒤, 새 버전일 때만 알린다 */
+setTimeout(async () => {
+  if (__updateBusy) return;
+  try {
+    const { data, tag, tagLabel } = await __fetchLatestRelease();
+    if (__verNewer(tag, APP_VERSION)) await __handleNewVersion(data, tagLabel, true);
+  } catch (e) { /* 실패 시 조용히 넘어감 */ }
+}, 4000);
 applyI18n();
 rebuildPool();
 pos = 0; curLayer = 0;

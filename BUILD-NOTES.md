@@ -293,3 +293,30 @@
   - APK: https://drive.google.com/file/d/13ZZNQzFkeNI25sixx3exjsHzFSK6TyID/view?usp=drivesdk
   - Windows: https://drive.google.com/file/d/1QWwGW-iifGlDZdyeJ04YZj7UvPKDHxID/view?usp=drivesdk
 - 한계: 실기기·실PC 모달 실제 표시는 미검증.
+
+## v2.0.4 실행 시 자동 업데이트 확인 + Windows 설치형 (2026-12-30)
+- 이동우 지시: 실행할 때 자동 확인 추가, Windows 설치형도 만들어 자동업데이트.
+- 실행 4초 뒤 백그라운드로 GitHub releases/latest 조회. 새 버전일 때만 토스트
+  (최신·실패는 조용히). 설정 버튼 로직과 __fetchLatestRelease 공용화, i18n ko/en/zh/ja.
+- Windows 산출물 2종: 포터블 MyAlbum_v2.0.4_Windows.exe(알림+릴리즈 페이지 유지),
+  설치형 MyAlbum_v2.0.4_Windows_Setup.exe(NSIS, 바로가기, 설치 경로 선택, 제거 등록).
+  electron-builder NSIS 타깃은 Linux에서 wine 요구로 실패해, win/installer.nsi를
+  linux makensis로 직접 조립(win-unpacked 페이로드, LZMA solid).
+- 설치형 자동업데이트: 메인 판정 app.isPackaged && !PORTABLE_EXECUTABLE_DIR로
+  포터블과 구분. 새 버전 감지(자동 확인·버튼 모두) 시 릴리즈 자산 *_Windows_Setup.exe를
+  임시 폴더로 다운로드(진행률 토스트, github.com/*.githubusercontent.com만 허용,
+  리다이렉트 추적, 크기 검증)해 실행하고 앱 종료. 실패 시 릴리즈 페이지 폴백.
+  APK·포터블은 기존 알림+페이지.
+- 버전 2.0.4 통일 (versionCode 20004).
+- 검증: www 스크립트 node --check, 버전 비교 6건, www/win/www/APK assets/asar md5 일치
+  (9cf20a9759d72f1ea41c6c599f649a7f), APK apksigner v1/v2/v3·aapt 20004/2.0.4,
+  asar main/preload/www에 downloadAndRunSetup 경로 확인, 설치형 makensis 빌드 성공.
+- 산출물: APK 6,333,119 bytes MD5 2328ba71d9b7bce9a7d945b1f1ab7d9b,
+  포터블 79,491,023 bytes MD5 be02ac6826654c00118c1345812c0aa1,
+  설치형 88,996,137 bytes MD5 730b2aa5e2db884fa524f12cf762138c.
+- Drive 뮤즈 폴더 3종 업로드(MD5 일치) 후 v2.0.3 둘 휴지통.
+  - APK: https://drive.google.com/file/d/1Q-81gmjreewbjALjacWmwdNJ2bm7C_qW/view?usp=drivesdk
+  - 포터블: https://drive.google.com/file/d/1-8eoQb89aTO-h0jQPTYrQXmc6mAR2M33/view?usp=drivesdk
+  - 설치형: https://drive.google.com/file/d/1mjxZCL-3c4QSlBjBRygujGwMg7Ui4egF/view?usp=drivesdk
+- 한계: 실PC 설치·설치형 자동업데이트 실제 동작은 미검증(이동우 실PC 확인 필요).
+  설치형도 코드 서명 없어 SmartScreen 경고 가능.

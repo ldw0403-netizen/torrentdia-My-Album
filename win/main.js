@@ -3,6 +3,8 @@
 const { app, BrowserWindow, dialog, ipcMain, shell, powerSaveBlocker } = require('electron');
 const path = require('path');
 const fs = require('fs');
+const https = require('https');
+const { spawn } = require('child_process');
 
 let mainWindow = null;
 let blockerId = null;
@@ -212,4 +214,85 @@ ipcMain.handle('ma:pickFolder', async (_event, kind) => {
     }
   })();
   return { started: true, kind };
+});
+
+
+// v2.0.4: 설치형(NSIS) 자동업데이트 — 포터블은 PORTABLE_EXECUTABLE_DIR 환경변수로 구분
+function isInstalledBuild() {
+  return !!(app.isPackaged && !process.env.PORTABLE_EXECUTABLE_DIR);
+}
+ipcMain.handle('ma:isInstalled', () => isInstalledBuild());
+
+let setupDownloadRunning = false;
+function downloadFileFollow(url, dest, redirectsLeft, onProgress) {
+  return new Promise((resolve, reject) => {
+    let u;
+    try { u = new URL(url); } catch (e) { reject(e); return; }
+    const hostOk = u.protocol === 'https:' &&
+      (u.hostname === 'github.com' || u.hostname.endsWith('.githubusercontent.com'));
+    if (!hostOk) { reject(new Error('bad host')); return; }
+    const req = https.get(u, { headers: { 'User-Agent': 'MyAlbum-Updater' } }, (res) => {
+      if ([301, 302, 303, 307, 308].includes(res.statusCode) && res.headers.location) {
+        res.resume();
+        if (redirectsLeft <= 0) { reject(new Error('too many redirects')); return; }
+        downloadFileFollow(new URL(res.headers.location, u).toString(), dest, redirectsLeft - 1, onProgress)
+          .then(resolve, reject);
+        return;
+      }
+      if (res.statusCode !== 200) {
+        res.resume();
+        reject(new Error('HTTP ' + res.statusCode));
+        return;
+      }
+      const total = parseInt(res.headers['content-length'] || '0', 10) || 0;
+      let received = 0;
+      let lastSent = 0;
+      const out = fs.createWriteStream(dest);
+      res.on('data', (chunk) => {
+        received += chunk.length;
+        const now = Date.now();
+        if (now - lastSent > 300) {
+          lastSent = now;
+          try { onProgress(received, total); } catch {}
+        }
+      });
+      res.pipe(out);
+      out.on('finish', () => out.close(() => {
+        try { onProgress(received, total); } catch {}
+        if (total && received !== total) reject(new Error('size mismatch'));
+        else resolve(received);
+      }));
+      out.on('error', reject);
+      res.on('error', reject);
+    });
+    req.setTimeout(60000, () => req.destroy(new Error('timeout')));
+    req.on('error', reject);
+  });
+}
+
+ipcMain.handle('ma:downloadAndRunSetup', async (_event, url, name) => {
+  if (!isInstalledBuild()) return { ok: false, error: 'not-installed' };
+  if (setupDownloadRunning) return { ok: false, error: 'busy' };
+  const safeName = String(name || 'MyAlbum_Setup.exe').replace(/[^A-Za-z0-9._-]/g, '_');
+  if (!/_Windows_Setup\.exe$/i.test(safeName)) return { ok: false, error: 'bad-name' };
+  setupDownloadRunning = true;
+  const dest = path.join(app.getPath('temp'), safeName);
+  try {
+    await downloadFileFollow(String(url), dest, 5, (received, total) => {
+      sendToRenderer('ma:updateProgress', {
+        received, total,
+        percent: total ? Math.min(100, Math.round(received * 100 / total)) : null,
+      });
+    });
+    const child = spawn(dest, [], { detached: true, stdio: 'ignore' });
+    child.unref();
+    setTimeout(() => app.quit(), 800);
+    return { ok: true };
+  } catch (e) {
+    console.warn('setup download failed', e.message);
+    try { fs.unlinkSync(dest); } catch {}
+    return { ok: false, error: String(e.message || 'error') };
+  } finally {
+    setupDownloadRunning = false;
+  }
 });
