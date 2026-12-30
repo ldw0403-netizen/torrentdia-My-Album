@@ -278,3 +278,18 @@
 - GitHub 소스 갱신(README 2.0.2 표기 포함), 릴리즈 v2.0.2 생성은 별도.
 - 한계: 실기기·실PC에서 업데이트 확인 버튼 실제 동작(최신/새 버전/실패)은 미검증.
   현재 최신 릴리즈가 v2.0.1인 동안 v2.0.2에서 누르면 "최신 버전입니다"가 맞다.
+
+## v2.0.3 자체 확인 모달 (2026-12-30)
+- 실기기 탭 S3: 설정 "추가한 사진 초기화" 네이티브 confirm이 거대한 흰 박스+앱 아이콘 2개로 깨져 표시.
+- 전수 조사: confirm/alert 사용처는 사진/음악 초기화 2곳뿐. 앱 자체 모달(#askModal, 어두운 카드,
+  큰 글자, 취소/삭제(위험 색상) 버튼, 바깥 탭=취소)로 교체, i18n ko/en/zh/ja 취소·삭제 문구 추가.
+  Windows도 www 공용이라 같은 모달, win/main.js·preload.js에 네이티브 confirm/alert 없음 확인.
+- 버전 2.0.3 통일 (versionCode 20003).
+- 검증: www 스크립트 추출 node --check 통과, www/win/www/APK assets/asar www md5 일치
+  (2d6807a565aa1fb763834a88c7d3202d), APK apksigner v1/v2/v3 통과, aapt 20003/2.0.3.
+- 산출물: MyAlbum_v2.0.3_Android.apk 6,333,119 bytes MD5 bd1ade67ad633483435f81080887164d,
+  MyAlbum_v2.0.3_Windows.exe 79,491,419 bytes MD5 0c731857d215a57eb49e095463b673a3.
+- Drive 뮤즈 폴더 v2.0.3 둘 업로드(MD5 일치) 후 v2.0.2 둘 휴지통.
+  - APK: https://drive.google.com/file/d/13ZZNQzFkeNI25sixx3exjsHzFSK6TyID/view?usp=drivesdk
+  - Windows: https://drive.google.com/file/d/1QWwGW-iifGlDZdyeJ04YZj7UvPKDHxID/view?usp=drivesdk
+- 한계: 실기기·실PC 모달 실제 표시는 미검증.

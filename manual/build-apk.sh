@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# MyAlbum v2.0.2 Android APK — direct build-tools build (Gradle daemon unavailable in sandbox)
+# MyAlbum v2.0.3 Android APK — direct build-tools build (Gradle daemon unavailable in sandbox)
 set -euo pipefail
 
 BUILD="$HOME/workspace/myalbum/build"
@@ -10,7 +10,7 @@ BT="$HOME/workspace/tools/android-sdk/build-tools/35.0.0"
 ANDROID_JAR="$HOME/workspace/tools/android-sdk/platforms/android-35/android.jar"
 KOTLINC="$HOME/workspace/tools/kotlinc/bin/kotlinc"
 WORK="$MANUAL/work"
-OUT="$BUILD/output/MyAlbum_v2.0.2_Android.apk"
+OUT="$BUILD/output/MyAlbum_v2.0.3_Android.apk"
 mkdir -p "$WORK" "$BUILD/output"
 
 echo "== extract AARs =="
@@ -98,7 +98,7 @@ rm -f "$WORK/unsigned.apk"
   --java "$WORK/gen" \
   --extra-packages "$EXTRA_PACKAGES" \
   --min-sdk-version 23 --target-sdk-version 35 \
-  --version-code 20002 --version-name 2.0.2 \
+  --version-code 20003 --version-name 2.0.3 \
   --auto-add-overlay \
   -0 png -0 jpg -0 webp \
   "${RES_ZIPS[@]}"

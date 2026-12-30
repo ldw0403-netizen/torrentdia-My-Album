@@ -264,6 +264,13 @@
   #wWeather { max-width:calc(100vw - 44px - var(--safe-l) - var(--safe-r)); }
   #wWeather #wLoc { min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 
+  /* [v2.0.3] 자체 확인 모달 — 네이티브 confirm이 구형 기기에서 깨져 보여 교체 */
+  #askModal { z-index:210; }
+  #askModal .mbox { max-width:min(420px, calc(100vw - 56px)); }
+  #askMsg { font-size:clamp(16px, 4.4vw, 20px); font-weight:700; color:#fff; text-align:center; line-height:1.55; padding:6px 2px; }
+  #askCancel { background:rgba(255,255,255,.1); color:#fff; border:1px solid rgba(255,255,255,.25); }
+  #askOk { background:linear-gradient(135deg,#e5484d,#c62f36); color:#fff; }
+  #askModal .mbtns button { padding:15px 12px; font-size:clamp(15px, 4vw, 18px); border-radius:13px; cursor:pointer; }
   /* v2.0.2: 토스트 — 하단 안전 영역 + 유동 최대폭 */
   #toast { position:fixed; left:50%; bottom:calc(86px + var(--safe-b)); transform:translateX(-50%) translateY(8px); z-index:200;
            background:rgba(20,16,26,.94); border:1px solid rgba(255,255,255,.14); color:#fff; font-size:clamp(12px, 3.3vw, 14.5px); font-weight:600;
@@ -712,6 +719,16 @@
 <input type="file" id="fileLogo" accept="image/*" hidden>
 <input type="file" id="fileAudio" accept="audio/*,application/ogg,application/x-ogg,audio/opus,application/octet-stream,.mp3,.m4a,.m4b,.aac,.ogg,.oga,.opus,.wav,.flac,.wma,.aiff,.aif,.ape,.mka,.mp2,.mp1,.dsf,.dff,.dts,.ac3,.caf,.au,.mid,.midi,.amr,.mkv,.webm" multiple hidden> <!-- [v1.1.0] 모든 음악 파일 선택 허용 — 확장자/MIME 목록 대폭 확장 (Android 네이티브 픽커는 EXTRA_MIME_TYPES 필터 자체를 제거) -->
 <!-- v1.0.3: 바디 레벨 상시 플레이어 제거 — 유튜브 탭의 #ytPlayerArea 안으로 통합(이중 노출 차단). 무드 모드는 CSS fixed 전환으로 유지 -->
+<div class="modal" id="askModal" hidden>
+  <div class="mbox">
+    <div id="askMsg"></div>
+    <div class="mbtns">
+      <button id="askCancel" data-i18n="cancelBtn">취소</button>
+      <button id="askOk" data-i18n="deleteBtn">삭제</button>
+    </div>
+  </div>
+</div>
+
 <div id="toast"></div>
 <!-- v1.0.2: 홈 복귀 페이드 베일 (홈버튼 → 모든 창 닫기 → 페이드로 홈 화면 등장) -->
 <div id="fadeVeil"></div>
@@ -775,7 +792,7 @@ try{requestAnimationFrame(function(){ __diagSend('BOOT:', 'first frame'); });}ca
      파일이 선택 불가(비활성) 처리되지 않고 선택·다중 선택되게 한다.
      (웹 폴백 <input accept>도 확장자/MIME 목록 대폭 확장)
    ================================================================ */
-const APP_VERSION = '2.0.2';
+const APP_VERSION = '2.0.3';
 const GP_URL = 'https://photos.google.com/?hl=ko';
 const $ = id => document.getElementById(id);
 const ls = {
@@ -789,6 +806,17 @@ let toastTimer = null;
 function toast(msg, ms = 2600) {
   const t = $('toast'); t.textContent = msg; t.classList.add('show');
   clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), ms);
+}
+function askConfirm(msg) {
+  return new Promise(resolve => {
+    const m = $('askModal');
+    $('askMsg').textContent = msg;
+    m.hidden = false;
+    const done = v => { m.hidden = true; $('askOk').onclick = null; $('askCancel').onclick = null; m.onclick = null; resolve(v); };
+    $('askOk').onclick = () => done(true);
+    $('askCancel').onclick = () => done(false);
+    m.onclick = e => { if (e.target === m) done(false); };
+  });
 }
 
 /* ================================================================
@@ -805,7 +833,7 @@ const I18N = {
     autoLocLabel: '현재 위치 자동 감지', regionPinned: '지정 지역: {s}',
     wxCardTitle: '🌦️ 날씨 지역 설정', wxDisplayRegion: '표시 지역', wxChange: '지역 변경하기',
     wxQuickPick: '빠른 선택 (원탭)', wxSearchLabel: '지역 검색 — 전국·해외 자유 입력', wxSearchGo: '조회',
-    wxSearchPh: '예: 분당, 판교, 하남, 오사카…', wxReset: '현재 위치로', close: '닫기',
+    wxSearchPh: '예: 분당, 판교, 하남, 오사카…', wxReset: '현재 위치로', close: '닫기', cancelBtn: '취소', deleteBtn: '삭제',
     noResults: '검색 결과가 없습니다', wxRegionChanged: '날씨 지역: {s}', wxAutoSwitch: '현재 위치 자동 감지로 전환합니다',
     wxKmaLab: '기상청 API 사용', wxKmaSub: 'ON: 한국 → 기상청 · 그 외·오류 → 오픈메테오',
     wxKmaKeyPh: '공공데이터포털 인증키',
@@ -924,7 +952,7 @@ const I18N = {
     autoLocLabel: 'Auto-detect my location', regionPinned: 'Pinned: {s}',
     wxCardTitle: '🌦️ Weather Region', wxDisplayRegion: 'Display region', wxChange: 'Change region',
     wxQuickPick: 'Quick pick (one tap)', wxSearchLabel: 'Search region — worldwide', wxSearchGo: 'Go',
-    wxSearchPh: 'e.g. Bundang, Osaka, Taipei…', wxReset: 'Use my location', close: 'Close',
+    wxSearchPh: 'e.g. Bundang, Osaka, Taipei…', wxReset: 'Use my location', close: 'Close', cancelBtn: 'Cancel', deleteBtn: 'Delete',
     noResults: 'No results', wxRegionChanged: 'Weather region: {s}', wxAutoSwitch: 'Switched to auto location',
     wxKmaLab: 'Use KMA (Korea) API', wxKmaSub: 'ON: Korea via KMA · elsewhere/errors via Open-Meteo',
     wxKmaKeyPh: 'Public Data Portal auth key',
@@ -1035,7 +1063,7 @@ const I18N = {
     autoLocLabel: '自动定位当前位置', regionPinned: '指定地区：{s}',
     wxCardTitle: '🌦️ 天气地区设置', wxDisplayRegion: '显示地区', wxChange: '更改地区',
     wxQuickPick: '快速选择（一键）', wxSearchLabel: '搜索地区 — 全国·海外自由输入', wxSearchGo: '查询',
-    wxSearchPh: '例如：盆唐、大阪、台北…', wxReset: '使用当前位置', close: '关闭',
+    wxSearchPh: '例如：盆唐、大阪、台北…', wxReset: '使用当前位置', close: '关闭', cancelBtn: '取消', deleteBtn: '删除',
     noResults: '无搜索结果', wxRegionChanged: '天气地区：{s}', wxAutoSwitch: '已切换为自动定位',
     wxKmaLab: '使用韩国气象厅API', wxKmaSub: 'ON：韩国→气象厅 · 其他·错误→Open-Meteo',
     wxKmaKeyPh: '公共数据门户认证密钥',
@@ -1146,7 +1174,7 @@ const I18N = {
     autoLocLabel: '現在地を自動検出', regionPinned: '指定地域：{s}',
     wxCardTitle: '🌦️ 天気地域設定', wxDisplayRegion: '表示地域', wxChange: '地域を変更',
     wxQuickPick: 'クイック選択（ワンタップ）', wxSearchLabel: '地域検索 — 全国·海外も入力可', wxSearchGo: '検索',
-    wxSearchPh: '例：盆唐、大阪、台北…', wxReset: '現在地を使う', close: '閉じる',
+    wxSearchPh: '例：盆唐、大阪、台北…', wxReset: '現在地を使う', close: '閉じる', cancelBtn: 'キャンセル', deleteBtn: '削除',
     noResults: '検索結果がありません', wxRegionChanged: '天気地域：{s}', wxAutoSwitch: '自動検出に切り替えました',
     wxKmaLab: '韓国気象庁APIを使用', wxKmaSub: 'ON：韓国→気象庁 · その他・エラー→Open-Meteo',
     wxKmaKeyPh: '公共データポータルの認証キー',
@@ -3296,7 +3324,7 @@ async function deleteStoredFiles(paths) {
 $('clearPhotos').addEventListener('click', async () => {
   const n = devPhotos.length + urlPhotos.length;
   if (!n) { toast(tr('photoCountNone')); return; }
-  if (!confirm(trf('clearPhotosConfirm', { n }))) return;
+  if (!(await askConfirm(trf('clearPhotosConfirm', { n })))) return;
   await deleteStoredFiles(devPhotos.map(p => p.path));
   devPhotos = []; urlPhotos = [];
   ls.setJ('ma_devphotos', []);
@@ -3307,7 +3335,7 @@ $('clearPhotos').addEventListener('click', async () => {
 $('clearMusic').addEventListener('click', async () => {
   const n = MusicStore.custom.length;
   if (!n) { toast(tr('musicAddFail')); return; }
-  if (!confirm(trf('clearMusicConfirm', { n }))) return;
+  if (!(await askConfirm(trf('clearMusicConfirm', { n })))) return;
   await deleteStoredFiles(MusicStore.custom.map(t => t.path));
   MusicStore.custom = [];
   ls.setJ('ma_bgm_custom', []);
