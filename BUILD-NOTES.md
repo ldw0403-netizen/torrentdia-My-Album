@@ -344,3 +344,39 @@
   - 설치형: https://drive.google.com/file/d/1SRsFtoicq8QEyt_AS49sZH9sQwcTRQ0z/view?usp=drivesdk
 - 한계: 실PC 바로가기·작업표시줄 아이콘 실제 표시는 미검증(이동우 확인 필요).
   기존 바로가기는 아이콘 캐시 때문에 재설치 후에도 잠시 옛 아이콘일 수 있다.
+
+## v2.0.6 APK·포터블 인앱 다운로드 + 아이콘 모서리 투명 (2026-12-31)
+- 이동우 지시: APK·포터블도 앱 안에서 받게. 아이콘 흰 라운드 스퀘어 바깥
+  민트 사각형 제거, 라운드 스퀘어 하나+모서리 투명.
+- 자산 구분: _Windows_Setup.exe(설치형 기존 자동 다운로드+실행),
+  _Windows.exe(포터블), _Android.apk(APK). 실행 자동 확인·설정 버튼 모두 적용,
+  실패 시 릴리즈 페이지 폴백.
+- APK: NativeFrame.downloadAndInstallApk — github.com/*.githubusercontent.com만
+  허용해 리다이렉트 추적 다운로드(cache/updates, 진행률 __onUpdateProgress),
+  FileProvider 설치 인텐트. REQUEST_INSTALL_PACKAGES 권한 추가,
+  설치 허용 없으면 알 수 없는 앱 허용 설정 화면 열고 안내 토스트.
+  file_paths.xml에 cache updates/files 경로 추가.
+- 포터블: ma:downloadPortable — 다운로드 폴더로 받고(.part 후 rename,
+  같은 이름이면 (1) 붙임) 진행률 표시, 완료 시 폴더 열기+토스트.
+  실행 파일 교체는 하지 않음. 설치형에서는 거부.
+- 아이콘: brand.png로 흰 라운드 스퀘어 하나(모서리 투명) 마스터 재생성.
+  win/icon.ico 16~256 전 사이즈 모서리 alpha 0 확인(16px는 2).
+  APK 런처 전 밀도 ic_launcher/ic_launcher_round/ic_launcher_foreground
+  같은 결로 재생성(모서리 투명, adaptive 배경 흰색).
+- 버전 2.0.6 통일 (versionCode 20006).
+- 검증: www 스크립트 2개 node --check, win/main·preload node --check,
+  자산 선택 단위 테스트 3건, www/win/www/APK assets/asar www md5 일치
+  (f5689804ba5774e2178e69b6296299ae), APK apksigner v1/v2/v3·aapt 20006/2.0.6·
+  REQUEST_INSTALL_PACKAGES 확인, dex에 downloadAndInstallApk 확인,
+  asar main/preload에 downloadPortable 확인, afterPack 브랜드 아이콘 임베드,
+  resources/icon.ico md5가 새 icon.ico와 일치.
+  빌드 중 /tmp(512M) 포화로 makensis bus error — 옛 /tmp/maicon 정리 후 성공.
+- 산출물: APK 6,337,215 bytes MD5 db4896f44b6bd0225f0871d89d880304,
+  포터블 79,568,214 bytes MD5 e319978452a7ae09b88378d3f33fe53a,
+  설치형 89,078,375 bytes MD5 dc4d93d7351c00e387dabcfa293df92a.
+- Drive 뮤즈 폴더 3종 업로드(MD5 일치) 후 v2.0.5 3종 휴지통.
+  - APK: https://drive.google.com/file/d/1GByiNjfT5-jJQeWlqjA3iXWABkSYvact/view?usp=drivesdk
+  - 포터블: https://drive.google.com/file/d/1t7k9kjJdQzyUQyqN-12yBhyCLqu4lnba/view?usp=drivesdk
+  - 설치형: https://drive.google.com/file/d/1ItMOE-3MPGE6UvOBT41y2TcqJglT7RJ6/view?usp=drivesdk
+- 한계: 실기기 APK 다운로드→설치 인텐트, 설치 허용 흐름, 포터블 다운로드
+  폴더 받기, 아이콘 실제 표시는 미검증(이동우 확인 필요).

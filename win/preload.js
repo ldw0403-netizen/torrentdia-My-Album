@@ -15,5 +15,6 @@ contextBridge.exposeInMainWorld('MA_ELECTRON', {
   onFullscreenChanged: (cb) => ipcRenderer.on('ma:fullscreenChanged', (_e, on) => { try { cb(!!on); } catch {} }),
   isInstalled: () => ipcRenderer.invoke('ma:isInstalled'),
   downloadAndRunSetup: (url, name) => ipcRenderer.invoke('ma:downloadAndRunSetup', String(url), String(name || '')),
+  downloadPortable: (url, name) => ipcRenderer.invoke('ma:downloadPortable', String(url), String(name || '')),
   onUpdateProgress: (cb) => ipcRenderer.on('ma:updateProgress', (_e, p) => { try { cb(p); } catch {} }),
 });

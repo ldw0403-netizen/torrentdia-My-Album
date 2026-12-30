@@ -4,7 +4,13 @@ import android.app.Activity
 import android.content.Intent
 import android.net.Uri
 import android.util.Log
+import android.os.Build
+import android.provider.Settings
 import android.view.WindowManager
+import androidx.core.content.FileProvider
+import java.io.FileOutputStream
+import java.net.HttpURLConnection
+import java.net.URL
 import androidx.activity.result.ActivityResult
 import com.getcapacitor.JSObject
 import com.getcapacitor.Plugin
@@ -188,7 +194,127 @@ class NativeFramePlugin : Plugin() {
         }
     }
 
+    /**
+     * v2.0.6: 새 버전 APK를 앱 안에서 다운로드해 설치 화면까지 연다.
+     * 진행률은 window.__onUpdateProgress({percent}) 콜백.
+     * 설치 허용(알 수 없는 앱)이 없으면 허용 설정 화면을 열고 needPermission 반환.
+     */
+    @PluginMethod
+    fun downloadAndInstallApk(call: PluginCall) {
+        val url = call.getString("url") ?: run {
+            call.resolve(JSObject().put("ok", false).put("error", "no-url")); return
+        }
+        val rawName = call.getString("name", "MyAlbum_Update_Android.apk") ?: "MyAlbum_Update_Android.apk"
+        val safeName = rawName.replace(Regex("[^A-Za-z0-9._-]"), "_")
+        if (!safeName.endsWith("_Android.apk", ignoreCase = true)) {
+            call.resolve(JSObject().put("ok", false).put("error", "bad-name")); return
+        }
+        if (updateDownloadRunning) {
+            call.resolve(JSObject().put("ok", false).put("error", "busy")); return
+        }
+        // 설치 허용 확인 (API 26+; 탭 S3 Android 9 포함)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
+            !context.packageManager.canRequestPackageInstalls()
+        ) {
+            try {
+                val intent = Intent(
+                    Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                    Uri.parse("package:" + context.packageName)
+                ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                activity.startActivity(intent)
+            } catch (e: Exception) {
+                Log.w(TAG, "unknown-sources settings failed: ${e.message}")
+            }
+            call.resolve(JSObject().put("ok", false).put("needPermission", true))
+            return
+        }
+        updateDownloadRunning = true
+        call.setKeepAlive(true)
+        Thread {
+            try {
+                val dir = File(context.cacheDir, "updates").apply { mkdirs() }
+                val part = File(dir, "$safeName.part")
+                val dest = File(dir, safeName)
+                downloadFollow(url, part) { received, total ->
+                    val percent = if (total > 0) (received * 100 / total).toInt() else -1
+                    if (percent >= 0) {
+                        ImportEngine.jsEval?.invoke(
+                            "try{window.__onUpdateProgress&&window.__onUpdateProgress({percent:$percent})}catch(e){}"
+                        )
+                    }
+                }
+                if (dest.exists()) dest.delete()
+                if (!part.renameTo(dest)) throw Exception("rename failed")
+                val uri = FileProvider.getUriForFile(
+                    context, context.packageName + ".fileprovider", dest
+                )
+                val intent = Intent(Intent.ACTION_VIEW).apply {
+                    setDataAndType(uri, "application/vnd.android.package-archive")
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+                activity.runOnUiThread {
+                    try { activity.startActivity(intent) }
+                    catch (e: Exception) { Log.w(TAG, "install intent failed: ${e.message}") }
+                }
+                call.resolve(JSObject().put("ok", true))
+            } catch (e: Exception) {
+                Log.w(TAG, "apk update download failed: ${e.message}")
+                call.resolve(JSObject().put("ok", false).put("error", e.message ?: "download failed"))
+            } finally {
+                updateDownloadRunning = false
+                call.setKeepAlive(false)
+            }
+        }.start()
+    }
+
+    /** github.com / *.githubusercontent.com 만 허용하며 리다이렉트를 직접 따라간다. */
+    private fun downloadFollow(startUrl: String, dest: File, onProgress: (Long, Long) -> Unit) {
+        var current = startUrl
+        var redirects = 0
+        while (true) {
+            val u = URL(current)
+            val hostOk = u.protocol == "https" &&
+                (u.host == "github.com" || u.host.endsWith(".githubusercontent.com"))
+            if (!hostOk) throw Exception("bad host")
+            val conn = u.openConnection() as HttpURLConnection
+            conn.instanceFollowRedirects = false
+            conn.connectTimeout = 30000
+            conn.readTimeout = 60000
+            conn.setRequestProperty("User-Agent", "MyAlbum-Updater")
+            val code = conn.responseCode
+            if (code in intArrayOf(301, 302, 303, 307, 308)) {
+                val loc = conn.getHeaderField("Location") ?: throw Exception("redirect without location")
+                conn.disconnect()
+                if (++redirects > 5) throw Exception("too many redirects")
+                current = URL(u, loc).toString()
+                continue
+            }
+            if (code != 200) { conn.disconnect(); throw Exception("HTTP $code") }
+            val total = conn.contentLengthLong
+            var received = 0L
+            var lastSent = 0L
+            conn.inputStream.use { input ->
+                FileOutputStream(dest).use { out ->
+                    val buf = ByteArray(64 * 1024)
+                    while (true) {
+                        val n = input.read(buf)
+                        if (n < 0) break
+                        out.write(buf, 0, n)
+                        received += n
+                        val now = System.currentTimeMillis()
+                        if (now - lastSent > 300) { lastSent = now; onProgress(received, total) }
+                    }
+                }
+            }
+            conn.disconnect()
+            onProgress(received, total)
+            if (total > 0 && received != total) throw Exception("size mismatch")
+            return
+        }
+    }
+
     companion object {
         private const val TAG = "NativeFrame"
+        @Volatile private var updateDownloadRunning = false
     }
 }

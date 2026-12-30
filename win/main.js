@@ -299,3 +299,44 @@ ipcMain.handle('ma:downloadAndRunSetup', async (_event, url, name) => {
     setupDownloadRunning = false;
   }
 });
+
+// v2.0.6: 포터블 자동 다운로드 — 새 포터블 exe를 다운로드 폴더로 받고 폴더를 연다.
+// 실행 중인 파일 교체는 하지 않는다 (사용자가 새 파일을 직접 실행).
+ipcMain.handle('ma:downloadPortable', async (_event, url, name) => {
+  if (isInstalledBuild()) return { ok: false, error: 'installed' };
+  if (setupDownloadRunning) return { ok: false, error: 'busy' };
+  const safeName = String(name || 'MyAlbum_Windows.exe').replace(/[^A-Za-z0-9._-]/g, '_');
+  if (!/_Windows\.exe$/i.test(safeName) || /_Windows_Setup\.exe$/i.test(safeName)) {
+    return { ok: false, error: 'bad-name' };
+  }
+  setupDownloadRunning = true;
+  const dir = app.getPath('downloads');
+  let dest = path.join(dir, safeName);
+  // 같은 이름이 있으면 덮어쓰지 않고 (1), (2)… 를 붙인다
+  if (fs.existsSync(dest)) {
+    const ext = path.extname(safeName);
+    const base = safeName.slice(0, -ext.length);
+    for (let i = 1; i < 100; i++) {
+      const cand = path.join(dir, `${base} (${i})${ext}`);
+      if (!fs.existsSync(cand)) { dest = cand; break; }
+    }
+  }
+  const part = dest + '.part';
+  try {
+    await downloadFileFollow(String(url), part, 5, (received, total) => {
+      sendToRenderer('ma:updateProgress', {
+        received, total,
+        percent: total ? Math.min(100, Math.round(received * 100 / total)) : null,
+      });
+    });
+    fs.renameSync(part, dest);
+    shell.showItemInFolder(dest);
+    return { ok: true, path: dest, name: path.basename(dest) };
+  } catch (e) {
+    console.warn('portable download failed', e.message);
+    try { fs.unlinkSync(part); } catch {}
+    return { ok: false, error: String(e.message || 'error') };
+  } finally {
+    setupDownloadRunning = false;
+  }
+});

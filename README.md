@@ -2,7 +2,7 @@
 
 내 사진과 음악으로 채우는 디지털 액자 / 전자앨범 앱입니다. 내장 사진·내장 BGM 없이, 기기에 있는 사진·음악과 Google Photos, YouTube로 화면을 구성합니다.
 
-- **버전**: v2.0.5
+- **버전**: v2.0.6
 - **플랫폼**: Android 태블릿(APK), Windows 포터블(EXE)
 - **제작**: 기쁜날의왈츠
 
@@ -10,9 +10,9 @@
 
 APK와 Windows EXE는 이 저장소의 **Releases**에서 받을 수 있습니다.
 
-- Android: `MyAlbum_v2.0.5_Android.apk` 설치
-- Windows: `MyAlbum_v2.0.5_Windows.exe` 실행 (설치 불필요한 포터블)
-- Windows 설치형: `MyAlbum_v2.0.5_Windows_Setup.exe` 설치 (바로가기 생성, 설치 경로 선택 가능)
+- Android: `MyAlbum_v2.0.6_Android.apk` 설치
+- Windows: `MyAlbum_v2.0.6_Windows.exe` 실행 (설치 불필요한 포터블)
+- Windows 설치형: `MyAlbum_v2.0.6_Windows_Setup.exe` 설치 (바로가기 생성, 설치 경로 선택 가능)
 
 ## 주요 기능
 
@@ -26,7 +26,7 @@ APK와 Windows EXE는 이 저장소의 **Releases**에서 받을 수 있습니�
 - **탭 구성**: 홈 / 구글포토 / 유튜브 / 설정
 - **커스텀 로고**: 로고 이미지와 위치를 취향대로 바꿀 수 있습니다.
 - 사진·음악 초기화 분리, 개수 표시 확인 창
-- **업데이트 확인**: 실행 시 자동 확인 + 설정 앱 정보 버튼. 새 버전이 있으면 알리고, Windows 설치형은 설치 파일을 자동 다운로드해 실행합니다(포터블·Android는 릴리즈 페이지로 안내)
+- **업데이트 확인**: 실행 시 자동 확인 + 설정 앱 정보 버튼. 새 버전이 있으면 알리고, Windows 설치형은 설치 파일을 자동 다운로드해 실행하고, 포터블은 새 파일을 다운로드 폴더로 받으며, Android는 APK를 받아 설치 화면까지 엽니다(실패 시 릴리즈 페이지로 안내)
 
 ## 구조
 
